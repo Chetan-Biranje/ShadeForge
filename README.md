@@ -50,3 +50,5 @@ Licensed under Apache 2.0.
 ## Project docs
 
 See [architecture](ARCHITECTURE.md), [product requirements](docs/PRD.md), [threat model](docs/THREAT_MODEL.md), [privacy](PRIVACY.md), and the [development guide](DEVELOPMENT.md).
+
+The [desktop workspace](apps/desktop/README.md) is in development. It supports opening and previewing local project files.
