@@ -2,10 +2,11 @@
 
 ShadeForge v0.1 is a local-first AI coding assistant CLI for Python 3.11 and later. Run it with local Ollama or point it at an OpenAI-compatible endpoint you trust.
 
-## Install
+## Quick start
 
 ```sh
 python -m pip install .
+shadeforge --help
 shadeforge config --init
 shadeforge doctor
 ```
@@ -52,3 +53,7 @@ Licensed under Apache 2.0.
 See [architecture](ARCHITECTURE.md), [product requirements](docs/PRD.md), [threat model](docs/THREAT_MODEL.md), [privacy](PRIVACY.md), and the [development guide](DEVELOPMENT.md).
 
 The [desktop workspace](apps/desktop/README.md) is in development. It supports opening and previewing local project files.
+
+## First contribution
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow. Start with [this documentation issue](https://github.com/Chetan-Biranje/ShadeForge/issues/3).
