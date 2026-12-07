@@ -1,4 +1,5 @@
 import json
+import sys
 
 import httpx
 from typer.testing import CliRunner
@@ -8,6 +9,7 @@ from shadeforge.cli import app
 
 def test_review_filters_files_before_http(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     config = tmp_path / ".shadeforge"
     config.mkdir()
     (config / "config.toml").write_text('model = "test-model"\n')
@@ -22,7 +24,11 @@ def test_review_filters_files_before_http(tmp_path, monkeypatch):
     (repo / "credentials.py").write_text("credential data")
     (repo / "hidden.py").write_text("-----BEGIN OPENSSH PRIVATE KEY-----")
     (repo / "embedded.py").write_text('password = "private-value"')
-    (repo / "symlink.py").symlink_to(config / "config.toml")
+    try:
+        (repo / "symlink.py").symlink_to(config / "config.toml")
+    except OSError as error:
+        if sys.platform != "win32" or getattr(error, "winerror", None) != 1314:
+            raise
     (repo / "cache").mkdir()
     (repo / "cache" / "nested.py").write_text("ignored directory")
     (repo / "nested").mkdir()

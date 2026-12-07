@@ -6,6 +6,8 @@ from pathlib import Path
 
 import typer
 
+from .permissions import confirm
+
 
 class WriteError(Exception):
     pass
@@ -26,11 +28,7 @@ def apply_after_confirmation(
         typer.echo(visible, nl=not visible.endswith("\n"))
         if line[:1] in {"-", "+", " "} and not line.endswith("\n"):
             typer.echo(r"\ No newline at end of file")
-    try:
-        answer = input("Apply this change? Type y to confirm: ")
-    except (EOFError, KeyboardInterrupt):
-        answer = ""
-    if answer != "y":
+    if not confirm("Apply this change? Type y to confirm: "):
         typer.echo("Change declined.")
         return False
 

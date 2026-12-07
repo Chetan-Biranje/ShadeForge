@@ -10,7 +10,10 @@ from pydantic import (
     HttpUrl,
     ValidationError,
     field_validator,
+    model_validator,
 )
+
+from .permissions import is_loopback
 
 
 class SettingsError(Exception):
@@ -40,6 +43,12 @@ class Settings(BaseModel):
             raise ValueError("Use a base URL without user info, query or fragment")
         return value
 
+    @model_validator(mode="after")
+    def authenticated_connections_use_tls(self) -> "Settings":
+        if self.api_key_env and self.base_url.scheme != "https" and not is_loopback(self.base_url.host):
+            raise ValueError("Authenticated remote providers require HTTPS.")
+        return self
+
     def api_key(self) -> str | None:
         if self.api_key_env is None:
             return None
@@ -62,6 +71,8 @@ def load_settings(path: Path) -> Settings:
     except ValidationError as error:
         fields = sorted({str(item["loc"][0]) for item in error.errors()
                          if item["loc"] and item["type"] != "extra_forbidden"})
+        if any(not item["loc"] for item in error.errors()):
+            raise SettingsError("Authenticated remote providers require HTTPS.") from None
         detail = ", ".join(fields)
         raise SettingsError(
             f"Invalid config fields: {detail}." if detail else "Config has unsupported fields."

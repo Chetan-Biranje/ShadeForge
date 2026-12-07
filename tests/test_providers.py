@@ -28,7 +28,7 @@ def test_adapters(name, base_path, chat_path, health_path, response, monkeypatch
         return httpx.Response(200, json=response)
 
     settings = Settings(provider=name, model="custom", api_key_env="SHADE_TEST_KEY",
-                        base_url="http://localhost:1234" + base_path)
+                        base_url="http://127.0.0.1:1234" + base_path)
     with httpx.Client(transport=httpx.MockTransport(handle)) as client:
         provider = provider_for(settings, client)
         provider.probe()

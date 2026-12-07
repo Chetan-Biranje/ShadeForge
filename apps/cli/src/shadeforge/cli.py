@@ -7,6 +7,7 @@ import httpx
 import typer
 from pydantic import ValidationError
 
+from .permissions import approve_transfer
 from .providers import Provider, ProviderError, provider_for
 from .repository import (
     MAX_FILE_BYTES,
@@ -32,7 +33,6 @@ def echo_model(reply: str) -> None:
     typer.echo(re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "", reply))
 
 
-
 def fail(message: str) -> NoReturn:
     typer.echo(message, err=True)
     raise typer.Exit(1)
@@ -43,6 +43,12 @@ def settings() -> Settings:
         return load_settings(config_path())
     except SettingsError as error:
         fail(str(error))
+
+
+def allow_send(current: Settings, data: str) -> bool:
+    if current.api_key_env:
+        data += " (with configured bearer credential)"
+    return approve_transfer(str(current.base_url), current.base_url.host, data)
 
 
 def propose_edit(provider: Provider, raw_path: str, key: str | None) -> None:
@@ -63,6 +69,8 @@ def propose_edit(provider: Provider, raw_path: str, key: str | None) -> None:
             or SENSITIVE_CONTENT.search(previous or "") or SENSITIVE_CONTENT.search(raw_path)
             or (key and any(key in value for value in (instruction, previous or "", raw_path)))):
         raise WriteError("Empty or potentially sensitive edit request.")
+    if not allow_send(provider.settings, "Edit instruction and source for " + json.dumps(raw_path)):
+        return
     reply = provider.chat([
         {"role": "system", "content": SYSTEM_PROMPT + " For this explicit edit, return only a JSON "
                                       'object with one string field named "content" containing the '
@@ -111,7 +119,7 @@ def chat() -> None:
                 if SENSITIVE_CONTENT.search(message) or (key and key in message):
                     typer.echo("Message skipped because it resembles a credential.", err=True)
                     continue
-                if message:
+                if message and allow_send(current, "Current message and in-memory chat history"):
                     history.append({"role": "user", "content": message})
                     reply = provider.chat(history)
                     if SENSITIVE_CONTENT.search(reply) or (key and key in reply):
@@ -130,6 +138,8 @@ def review(path: Path) -> None:
     current = settings()
     try:
         files = review_files(path, current.api_key())
+        if not allow_send(current, "Source in " + json.dumps(list(files))):
+            raise typer.Exit(1)
         with httpx.Client(timeout=60, trust_env=False) as client:
             reply = provider_for(current, client).chat([
                 {"role": "system", "content": SYSTEM_PROMPT},
@@ -145,6 +155,8 @@ def review(path: Path) -> None:
 def doctor() -> None:
     """Check configuration and provider connectivity."""
     current = settings()
+    if not allow_send(current, "Provider health request"):
+        raise typer.Exit(1)
     try:
         with httpx.Client(timeout=10, trust_env=False) as client:
             provider_for(current, client).probe()

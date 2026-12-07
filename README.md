@@ -21,7 +21,7 @@ model = "replace-with-your-configured-model"
 api_key_env = "SHADEFORGE_API_KEY"
 ```
 
-Set the named environment variable before running ShadeForge. Omit `api_key_env` for an endpoint that requires no authentication. Use HTTPS for remote endpoints. The OpenAI-compatible adapter uses `POST /chat/completions` and probes `GET /models`. Ollama uses `POST /api/chat` and probes `GET /api/tags`. A successful probe confirms an HTTP response from the health endpoint. Generation depends on the chosen model and server.
+Set the named environment variable before running ShadeForge. Omit `api_key_env` for an endpoint that requires no authentication. Use HTTPS for remote endpoints. Endpoints outside a literal loopback IP require confirmation before each request. The OpenAI-compatible adapter uses `POST /chat/completions` and probes `GET /models`. Ollama uses `POST /api/chat` and probes `GET /api/tags`. A successful probe confirms an HTTP response from the health endpoint. Generation depends on the chosen model and server.
 
 ## Use
 
@@ -41,7 +41,12 @@ Repository review applies root and nested `.gitignore` rules to tracked and untr
 ```sh
 python -m pip install -e '.[dev]'
 ruff check .
+mypy
 pytest
 ```
 
 Licensed under Apache 2.0.
+
+## Project docs
+
+See [architecture](ARCHITECTURE.md), [product requirements](docs/PRD.md), [threat model](docs/THREAT_MODEL.md), [privacy](PRIVACY.md), and the [development guide](DEVELOPMENT.md).
