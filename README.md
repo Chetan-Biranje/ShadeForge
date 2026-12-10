@@ -57,3 +57,7 @@ The [desktop workspace](apps/desktop/README.md) is in development. It supports o
 ## First contribution
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow. Start with [this documentation issue](https://github.com/Chetan-Biranje/ShadeForge/issues/3).
+
+## AI assistance
+
+AI tools may assist with work in this repository. Contributors should review and verify AI-assisted changes before submitting them.
